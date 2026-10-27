@@ -10,7 +10,7 @@ def register_handlers(app, templates):
 
     @app.exception_handler(ResumeError)
     def handle_resume_error(request: Request, exc:ResumeError):
-        logger.warning("ERROR OCCURED WITH USER DATA : {%s}",type(exc).__name__)
+        logger.warning("ERROR OCCURED WITH USER DATA : {%s}",type(exc).__name__, exc_info=exc)
         return templates.TemplateResponse(
             request=request,
             name="index.html",
@@ -20,7 +20,7 @@ def register_handlers(app, templates):
 
     @app.exception_handler(Exception)
     def handle_unexpected_error(request: Request, exc:Exception):
-        logger.exception("UNDEFINED ERROR : {%s}",type(exc).__name__)
+        logger.exception("UNDEFINED ERROR : {%s}",type(exc).__name__, exc_info=exc)
         return templates.TemplateResponse(
             request=request,
             name="error.html",
