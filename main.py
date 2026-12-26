@@ -47,6 +47,7 @@ def result(request:Request, jd:str=Form(...), resume:UploadFile=File(...)):
 
     request.state.jd = jd
 
+    # SIZE CHECK (in MB)
     if resume.size is not None and (resume.size) > 5*10**6:
         raise FileTooLargeError((resume.size)/10**6)
 
