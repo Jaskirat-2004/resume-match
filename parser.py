@@ -6,7 +6,8 @@ import pdfplumber
 import io
 import re
 import unicodedata
-from errors import (ResumeParseError,NotAPdfError)
+from errors import (ResumeParseError, NotAPdfError)
+
 # =======================================================================================
 
 def pdf_to_text(data:bytes) -> str:
