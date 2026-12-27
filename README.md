@@ -6,7 +6,7 @@ Upload a resume PDF, paste a job description, and see which skills the job asks 
 
 FastAPI, no database, no API keys, no LLM calls. Everything runs in memory on a 512 MB instance.
 
-![Result page: a 66.7% match score, 16 matching skills in green, 8 missing skills in red](docs/screenshots/result.png)
+![Result page: a 52.9% match score, a 52.0% weighted score, 9 matching skills in green and 8 missing skills in red, both numbered and sorted by how often the job description mentions each one](docs/screenshots/result.png)
 
 <sub>Screenshots use a made-up resume and job description.</sub>
 
@@ -23,16 +23,20 @@ resume PDF ──pdf_to_text()──┐
                             ├── normalise()   NFKC, de-hyphenate, collapse whitespace
 job description text ───────┘
                                   │
-                                  │  lowercase
+                                  │  lowercase, line breaks -> spaces
                                   │  SKILL_PHRASES   "power bi" -> "powerbi"   (before the split)
                                   │  split on [^a-z0-9+#]+
                                   │  SKILL_ALIASES   "psql" -> "postgresql"    (after the split)
-                                  │  & ALL_SKILLS    anything not a known skill is dropped
+                                  │  keep known skills, count them (Counter)
                                   ▼
-                     skill set  ->  score, matched list, missing list
+                     skill counts  ->  match score, weighted score, sorted lists
 ```
 
-**Score = matched skills / skills in the job description.** It divides by the job description on purpose: the question is "am I missing what they asked for", so extra skills on the resume never lower the score.
+**Match score = matched skills / skills in the job description.** It divides by the job description on purpose: the question is "am I missing what they asked for", so extra skills on the resume never lower the score.
+
+**Weighted score** counts each skill by how often the job description mentions it. If the JD says Power BI four times and Looker once, missing Power BI costs four times as much. Only the job description's counts are used: repeating a word on the resume changes nothing, so keyword stuffing does not help.
+
+Both lists are sorted by how often the job description mentions each skill, so the first missing skill is the one to fix first.
 
 ---
 
@@ -107,19 +111,18 @@ templates/    Jinja2 pages          tests/       pytest
 
 ## Known limitations
 
-- The missing list is not ordered, so the skill the job stresses most can appear last.
 - Required and preferred skills count the same.
 - No semantic matching: "built ETL pipelines" does not match "data pipeline development".
 - No context: `excel` in "excel in a fast-paced team" counts as Microsoft Excel.
 - The vocabulary is hand-curated; a skill nobody added cannot be seen.
-- Tests cover `normalise()` only.
+- Tests cover `normalise()` only; the scoring is checked by hand.
 
 ## Roadmap
 
-1. Sort the missing list by how often the job description mentions each skill.
-2. Whole-word phrase matching, so `SQL Server` can be added.
-3. A loading message for the cold start.
-4. Tests for the analyzer and the error paths.
+1. Whole-word phrase matching, so `SQL Server` can be added.
+2. A loading message for the cold start.
+3. Tests for the analyzer and the error paths.
+4. A JSON API (`POST /api/match`) so other tools can use it: JSON error responses and a rate limit first.
 5. A page to browse the vocabulary by role.
 6. Parse checks (email, phone, section headers), the part of ATS behaviour that actually rejects people.
 7. Embeddings for semantic matching.
