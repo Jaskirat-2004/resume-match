@@ -4,7 +4,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 # ================================ FUNCTIONS ================================
-from config import (display)
+from config import (display, ALL_SKILLS, SKILLS_BY_DOMAIN)
 from parser import (pdf_to_text, normalise)
 from analyzer import (count_keywords, score, weighted_score, missed_matched_keywords)
 from errors import (ResumeError,FileTooLargeError)
@@ -77,6 +77,19 @@ def result(request:Request, jd:str=Form(...), resume:UploadFile=File(...)):
             "missing":missed_list,
             "matching":matched_list,
             }
+    )
+
+# ================================ SKILLS ROUTE ================================
+
+@my_app.get("/skills", response_class=HTMLResponse)
+def skills(request:Request):
+    return templates.TemplateResponse(
+        request = request,
+        name = "skills.html",
+        context = {
+            "domains": SKILLS_BY_DOMAIN,
+            "total": len(ALL_SKILLS),
+        }
     )
 
 # =======================================================================================

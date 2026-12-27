@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %} Skills {% endblock %}
+
+{% block content %}
+
+<h1>Skills it knows</h1>
+
+<p class="lede">{{ total }} skills in {{ domains|length }} domains. Only these can match; anything else in a resume or job description is ignored.</p>
+
+{% for domain, skills in domains.items() %}
+<details class="card">
+    <summary>{{ domain }} <span class="count">{{ skills|length }}</span></summary>
+    <ul class="pills">
+        {% for name in skills|map("display")|sort %}
+            <li class="pill neutral">{{ name }}</li>
+        {% endfor %}
+    </ul>
+</details>
+{% endfor %}
+
+{% endblock %}
