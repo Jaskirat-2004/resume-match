@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 # ================================ FUNCTIONS ================================
 from config import (display)
 from parser import (pdf_to_text, normalise)
-from analyzer import (extract_keywords, score, missed_matched_keywords)
+from analyzer import (count_keywords, score, weighted_score, missed_matched_keywords)
 from errors import (ResumeError,FileTooLargeError)
 from handlers import (register_handlers)
 # ================================ LOGGER SETUP ================================
@@ -54,13 +54,16 @@ def result(request:Request, jd:str=Form(...), resume:UploadFile=File(...)):
     # RESUME
     resume_data = pdf_to_text(resume.file.read())
     cleaned_resume = normalise(resume_data)
-    resume_keywords = extract_keywords(cleaned_resume)
+    resume_count = count_keywords(cleaned_resume)
+
     # JD
     cleaned_jd = normalise(jd)
-    jd_keywords = extract_keywords(cleaned_jd)
+    jd_count = count_keywords(cleaned_jd)
 
-    similarity_score = score(jd_keywords,resume_keywords)
-    missed_list, matched_list = missed_matched_keywords(jd_keywords,resume_keywords)
+    # CONTEXT
+    similarity_score = score(jd_count, resume_count)
+    weighted = weighted_score(jd_count, resume_count)
+    missed_list, matched_list = missed_matched_keywords(jd_count, resume_count,)
 
     logger.info("RESUME SCANNED | SCORE {%s}", similarity_score)
 
@@ -68,7 +71,9 @@ def result(request:Request, jd:str=Form(...), resume:UploadFile=File(...)):
         request = request,
         name = "result.html",
         context = {
+            "jd_count":jd_count,
             "score":similarity_score,
+            "weighted":weighted,
             "missing":missed_list,
             "matching":matched_list,
             }

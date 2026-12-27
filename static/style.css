@@ -83,3 +83,16 @@ button:hover { background: #2559c4; }
   margin: 0 0 20px;
   font-size: 14px;
 }
+.card .hint { margin-top: 12px; }
+.hint { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.card p { margin: 0; }
+.card .score { margin: 4px 0 0; }
+.card .hint { margin-top: 8px; }
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.scores > div + div { border-left: 1px solid var(--line); padding-left: 24px; }
+@media (max-width: 560px) {
+    .scores { grid-template-columns: 1fr; }
+    .scores > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 20px; }
+}
+.h-note { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.pill .times { opacity: 0.6; margin-left: 2px; }
