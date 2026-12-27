@@ -125,7 +125,8 @@ button:hover, .btn:hover { background: var(--accent-dark); }
 .card .score { margin: 4px 0 0; }
 .score span { font-size: 24px; color: var(--muted); }
 
-.h-note { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.order-note { color: var(--muted); font-size: 13px; margin: 0 0 4px; }
+.order-note .times { opacity: 1; font-family: ui-monospace, Consolas, monospace; }
 
 /* =============================== PILLS =============================== */
 

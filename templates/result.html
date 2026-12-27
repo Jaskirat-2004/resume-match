@@ -10,16 +10,18 @@
   <div>
     <p class="label">Match score</p>
     <p class="score">{{ score|round(1) }}<span>%</span></p>
-    <p class="hint">Share of the job's skills found in your resume.</p>
+    <p class="hint">{{ matching|length }} of {{ matching|length + missing|length }} skills the job asks for</p>
   </div>
   <div>
     <p class="label">Weighted score</p>
     <p class="score">{{ weighted|round(1) }}<span>%</span></p>
-    <p class="hint">Same, but skills the job mentions more often count more.</p>
+    <p class="hint">Skills the job repeats count more</p>
   </div>
 </div>
 
-<h3>Matching skills ({{ matching|length }}) <span class="h-note">most mentioned in the job description first</span></h3>
+<p class="order-note">Both lists are ordered by how often the job description mentions each skill. <span class="times">×4</span> means it is mentioned four times.</p>
+
+<h3>Matching skills ({{ matching|length }})</h3>
 {% if matching %}
 <ul class="pills">
     {% for word in matching %}
@@ -30,7 +32,7 @@
     <p>Nothing matching. No JD keyword appears in the resume.</p>
 {% endif %}
 
-<h3>Missing skills ({{ missing|length }}) <span class="h-note">most mentioned in the job description first</span></h3>
+<h3>Missing skills ({{ missing|length }})</h3>
 {% if missing %}
 <ul class="pills">
     {% for word in missing %}
