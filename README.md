@@ -10,9 +10,9 @@ FastAPI, no database, no API keys, no LLM calls. Everything runs in memory on a 
 
 <sub>Screenshots use a made-up resume and job description.</sub>
 
-| Upload form | A file it cannot read |
-|---|---|
-| ![Upload form with a job description box and a PDF upload](docs/screenshots/home.png) | ![The form again, with a red error message and the job description still filled in](docs/screenshots/error.png) |
+| Upload form | A file it cannot read | Every skill it knows |
+|---|---|---|
+| ![Upload form with a job description box and a PDF upload](docs/screenshots/home.png) | ![The form again, with a red error message and the job description still filled in](docs/screenshots/error.png) | ![The skills page: 13 collapsible domains, two of them open showing their skills](docs/screenshots/skills.png) |
 
 ---
 
@@ -44,7 +44,7 @@ Both lists are sorted by how often the job description mentions each skill, so t
 
 The first version compared every word and removed common English with a blacklist. It scored a real Data Analyst posting at **26%**, and 54 of the "missing keywords" were words like `overviewjob`, `bachelor` and `like`. A blacklist has to list everything that is *not* a skill, which never finishes.
 
-A vocabulary turns it around: only known skills (529 today, in `config.py`) can match, so everything else is invisible. The same posting scored **~47-54%** with every word in both lists a real skill.
+A vocabulary turns it around: only known skills (509 today, in `config.py`, all browsable on the **Skills** page at `/skills`) can match, so everything else is invisible. The same posting scored **~47-54%** with every word in both lists a real skill.
 
 Two rules keep the vocabulary honest:
 
@@ -59,7 +59,7 @@ Two rules keep the vocabulary honest:
 - **The parser takes bytes, not a path.** `io.BytesIO` wraps the upload, and nothing is written to disk (the host's disk is wiped on restart anyway).
 - **Phrases use `str.replace`, longest first.** Longest first so `google cloud platform` wins over `google cloud`. Plain replace, not regex, because entries like `.net` contain a `.`, which in a regex would match the `rnet` in `internet`. The cost: replace matches substrings, so `SQL Server` is left out (it would break `mysql server`).
 - **Routes are `def`, not `async def`.** pdfplumber blocks the CPU. FastAPI runs `def` routes in a threadpool, so one slow parse does not freeze the server.
-- **No JavaScript.** Server-rendered Jinja2 templates; `DISPLAY_NAMES` is a Jinja filter that turns `powerbi` back into `Power BI` only at display time.
+- **No JavaScript.** Server-rendered Jinja2 templates; the Skills page uses plain HTML `<details>` to open and close each domain; `DISPLAY_NAMES` is a Jinja filter that turns `powerbi` back into `Power BI` only at display time.
 
 ---
 
@@ -105,7 +105,10 @@ main.py       routes, logging       config.py    skill vocabulary
 parser.py     PDF -> clean text     errors.py    ResumeError hierarchy
 analyzer.py   skills and score      handlers.py  400 / 500 handlers
 templates/    Jinja2 pages          tests/       pytest
+static/       style.css             docs/        screenshots
 ```
+
+Routes: `GET /` the form, `POST /result` the comparison, `GET /skills` the vocabulary, `GET /health` a JSON liveness check.
 
 ---
 
@@ -123,7 +126,7 @@ templates/    Jinja2 pages          tests/       pytest
 2. A loading message for the cold start.
 3. Tests for the analyzer and the error paths.
 4. A JSON API (`POST /api/match`) so other tools can use it: JSON error responses and a rate limit first.
-5. A page to browse the vocabulary by role.
+5. Filter the Skills page by job role (`skills_for_role()` already exists in `config.py`).
 6. Parse checks (email, phone, section headers), the part of ATS behaviour that actually rejects people.
 7. Embeddings for semantic matching.
 
