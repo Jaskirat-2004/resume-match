@@ -57,7 +57,7 @@ Two rules keep the vocabulary honest:
 
 - **NFKC normalisation is the most important line.** PDFs often store `fl` as one ligature character, so `Airflow` in the text is not the string `"Airflow"`, and the match fails silently. NFKC flattens it back.
 - **The parser takes bytes, not a path.** `io.BytesIO` wraps the upload, and nothing is written to disk (the host's disk is wiped on restart anyway).
-- **Phrases use `str.replace`, longest first.** Longest first so `google cloud platform` wins over `google cloud`. Plain replace, not regex, because entries like `.net` contain a `.`, which in a regex would match the `rnet` in `internet`. The cost: replace matches substrings, so `SQL Server` is left out (it would break `mysql server`).
+- **Phrases use `str.replace`, longest first.** Longest first so `google cloud platform` wins over `google cloud`. Plain replace, not regex, because entries like `.net` contain a `.`, which in a regex would match the `rnet` in `internet`. The cost: replace matches substrings, so the phrase `sql server` is not in the table (it would break `mysql server`). SQL Server is still a skill, matched through the alias `mssql`.
 - **Routes are `def`, not `async def`.** pdfplumber blocks the CPU. FastAPI runs `def` routes in a threadpool, so one slow parse does not freeze the server.
 - **No JavaScript.** Server-rendered Jinja2 templates; the Skills page uses plain HTML `<details>` to open and close each domain; `DISPLAY_NAMES` is a Jinja filter that turns `powerbi` back into `Power BI` only at display time.
 
@@ -122,7 +122,7 @@ Routes: `GET /` the form, `POST /result` the comparison, `GET /skills` the vocab
 
 ## Roadmap
 
-1. Whole-word phrase matching, so `SQL Server` can be added.
+1. Whole-word phrase matching, so the phrase `SQL Server` can be matched safely.
 2. A loading message for the cold start.
 3. Tests for the analyzer and the error paths.
 4. A JSON API (`POST /api/match`) so other tools can use it: JSON error responses and a rate limit first.
